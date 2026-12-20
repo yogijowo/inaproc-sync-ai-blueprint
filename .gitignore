@@ -1,0 +1,35 @@
+# File rahasia & konfigurasi lokal (WAJIB tidak pernah masuk Git)
+.env
+.env.*
+!.env.example
+
+# Virtual Environment Python
+.venv/
+venv/
+env/
+
+# Cache & artefak Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Data hasil sync lokal (berisi data instansi — jangan ter-push ke GitHub!)
+data/inaproc.sqlite
+data/inaproc.sqlite-*
+data/csv/*.csv
+data/CATALOG.md
+output/*.png
+output/*.html
+output/*.pdf
+
+# File log
+logs/*.log
+
+# File sistem operasi & editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
