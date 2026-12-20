@@ -55,7 +55,7 @@ git --version
    - **PENTING:** Saat membuka installer, **WAJIB centang kotak `"Add python.exe to PATH"`** di bagian paling bawah sebelum klik *Install Now*!
 2. **Install Git:**
    - Unduh dari `git-scm.com/download/win`, lalu klik *Next → Next → Install* (pakai pengaturan standar).
-3. Tutup lalu buka kembali terminal / Antigravity IDE, lalu cek ulang dengan `python --version` dan `git --version`.
+3. Tutup lalu buka kembali terminal / Aplikasi AI Desktop Anda, lalu cek ulang dengan `python --version` dan `git --version`.
 
 ### Untuk Pengguna macOS
 1. **Install Python & Git lewat Homebrew (atau installer resmi):**
@@ -72,5 +72,15 @@ git --version
 
 ---
 
-## Bagian D: Membuat Ruang Kerja Terisolasi (`venv`) — Opsional tapi Sangat Disarankan
+## Bagian D: Di Mana Token INAPROC Disimpan & Cara Mengisinya?
+- Token INAPROC **disimpan di file `.env`** di folder utama proyek (sejajar `README.md`).
+- Saat latihan awal, Anda **belum butuh token** karena mode default-nya `INAPROC_MODE=mock`.
+- Jika nanti sudah punya Token Resmi dari `https://data.inaproc.id/portal`:
+  1. Buka file `.env` secara manual memakai **Notepad** (Windows) atau **TextEdit** (Mac).
+  2. Tempel token di baris `INAPROC_API_TOKEN=`, ubah `INAPROC_MODE=live`, lalu simpan.
+  3. **Jangan pernah menempel token di kolom chat AI!**
+
+---
+
+## Bagian E: Membuat Ruang Kerja Terisolasi (`venv`) — Opsional tapi Sangat Disarankan
 AI akan otomatis membuatkan **Virtual Environment (`.venv`)** — ibarat "kotak khusus" agar library Python proyek ini tidak bentrok dengan proyek lain di laptop Anda.

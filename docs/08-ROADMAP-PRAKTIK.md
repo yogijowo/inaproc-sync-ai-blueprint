@@ -1,34 +1,46 @@
-# 08 — Roadmap Praktik Bertahap (Tahap 0 s.d. Tahap 6)
+# 08 — Roadmap Praktik (Alur Simpel untuk Semua KLPD)
 
-> **Catatan Pemula:** Jangan menyuruh AI mengerjakan semuanya sekaligus! Ikuti langkah bertahap di bawah ini supaya Anda paham setiap bagiannya.
+> **Catatan Pemula:** Anda cukup mengetik **kalimat singkat** di bawah ini ke Aplikasi AI Desktop Anda (Google Antigravity, Claude Desktop, ChatGPT Desktop, atau Cursor). Anda **tidak perlu** menyebut nama file `.md` atau menulis ulang Kode KLPD berkali-kali.
 
 ---
 
-## Tahap 0 — Cek Lingkungan Python & Git
-* **Prompt ke AI:**
-  > *"Baca `AGENTS.md` dan `docs/00-DASAR-WAJIB-DAN-INSTALASI.md`. Cek versi Python (`>= 3.10`), pip, dan Git di komputer saya. Jika ada yang belum siap, pandu saya menginstallnya dulu."*
+## Tahap 0 & 1 — Cek Laptop, Pasang Library & Setel Instansi (Cukup 1x!)
+* **Ketik ke AI:**
+  > *"Halo, bantu saya cek apakah Python dan Git di laptop ini sudah siap. Kalau sudah siap, pasang semua kebutuhan proyeknya. Instansi saya [Nama Instansi Anda] dengan kode KLPD [Kode KLPD, misal D123]."*
+* **Yang Dikerjakan AI Otomatis:**
+  - Mengecek Python `>= 3.10`, `pip`, dan `Git` (memandu install dulu jika belum ada).
+  - Membuat `.venv`, menginstall `requirements.txt`, menyalin `.env.example` menjadi `.env`, dan menyimpan **Nama Instansi + Kode KLPD** Anda ke `.env` (sekali ini saja — seterusnya tidak akan ditanya lagi!).
 
-## Tahap 1 — Siapkan Virtual Environment, Library & `.env`
-* **Prompt ke AI:**
-  > *"Lanjutkan Tahap 1 sesuai `docs/02-ARSITEKTUR-SYNC-DAN-TECH-STACK.md`. Buat `requirements.txt`, siapkan virtual environment `.venv`, install seluruh library di `requirements.txt`, dan salin `.env.example` menjadi `.env` (biarkan mode `mock`). Ingat: jangan membaca isi `.env` setelah dibuat."*
+---
 
-## Tahap 2 — Buat Endpoint Registry (75 Endpoint Resmi) & Mock Fixtures
-* **Prompt ke AI:**
-  > *"Kerjakan Tahap 2 sesuai `docs/03-INAPROC-API-REFERENCE.md` dan `docs/04-FORMAT-DATA-LOKAL-AI.md`. Buat `src/inaproc/config.py` (dengan fungsi masking token), `src/inaproc/endpoints.py` (berisi 75 endpoint resmi `/api/v1/...`), dan folder `fixtures/` (data mock untuk RUP Penyedia 2 halaman cursor, Tender Pengumuman, dan E-Katalog E-Purchasing)."*
+## Tahap 2 & 3 — Bangun Mesin Sync & Penyimpanan Lokal
+* **Ketik ke AI:**
+  > *"Sekarang siapkan mesin sync INAPROC dan penyimpanan lokalnya sesuai standar proyek ini."*
+* **Yang Dikerjakan AI Otomatis:**
+  - Membuat katalog 75 endpoint resmi `/api/v1/...`, data simulasi (`mock`), mesin sync (`client.py` dengan cursor pagination, retry, & sensor token `[REDACTED]`), penyimpanan 3-lapis (`inaproc.sqlite`, `csv/`, `CATALOG.md`), serta CLI.
 
-## Tahap 3 — Buat API Client & Penyimpanan 3-Lapis (`SQLite + CSV + CATALOG.md`)
-* **Prompt ke AI:**
-  > *"Kerjakan Tahap 3 sesuai `docs/02-ARSITEKTUR-SYNC-DAN-TECH-STACK.md`, `docs/04-FORMAT-DATA-LOKAL-AI.md`, dan `docs/05-KEAMANAN-TOKEN-DAN-DATA.md`. Buat `src/inaproc/client.py` (support Mode Mock & Live, Cursor Pagination, Retry `429`/`5xx`, stop pada `401`/`403`, Log Masking), `src/inaproc/storage.py` (SQLite Upsert anti-duplikat, export CSV aman untuk Excel, dan auto-update `data/CATALOG.md`), serta `src/inaproc/cli.py`."*
+---
 
-## Tahap 4 — Jalankan Pengujian Otomatis (`pytest`)
-* **Prompt ke AI:**
-  > *"Kerjakan Tahap 4 sesuai `docs/07-TESTING-DAN-VALIDASI.md`. Buat semua unit/integration test dengan `pytest` dan `respx`, lalu jalankan `pytest -v` dan `ruff check` sampai semua lulus."*
+## Tahap 4 — Uji Otomatis (`pytest`)
+* **Ketik ke AI:**
+  > *"Buatkan dan jalankan tes otomatis untuk memastikan sync tidak dobel dan token tetap aman."*
+* **Cek Hasil:** AI menjalankan `pytest` dan memastikan semua tes lulus.
 
-## Tahap 5 — Praktik Sync Data per Perintah ke Lokal
-* **Prompt ke AI:**
-  > *"Tolong sync data `rup.paket_penyedia_terumumkan`, `tender.pengumuman`, dan `ekatalog.paket_e_purchasing` untuk `kode_klpd` D123 tahun 2026 memakai CLI resmi. Setelah selesai, tampilkan ringkasan `data/CATALOG.md`."*
-* **Cek Manual Peserta:** Coba jalankan sync 2 kali (jumlah data tetap, tidak dobel!), lalu buka salah satu file di `data/csv/` memakai **Microsoft Excel**.
+---
 
-## Tahap 6 — Ajak AI Menganalisa Data & Membuat Grafik Laporan
-* **Prompt ke AI:** *(Ambil dari `docs/06-CONTOH-PROMPT-ANALISA.md`)*
-  > *"Berdasarkan `data/CATALOG.md` dan `data/inaproc.sqlite`, hitung total pagu per OPD, bandingkan RUP dengan realisasi Tender & E-Katalog, cek apakah ada paket yang berpotensi mirip, lalu buatkan grafik Top 5 OPD ke `output/grafik_pagu_opd.png` dan ringkasan eksekutif ke `output/laporan_2026.md`."*
+## Tahap 5 — Sync Data (Mode Simulasi / Mode Asli)
+* **Untuk Latihan (Mode Simulasi / Mock):**
+  > *"Tolong sync data RUP, Tender, dan E-Katalog tahun 2026."*
+  *(Perhatikan: Anda tidak perlu menyebut Kode KLPD lagi!)*
+* **Jika Mau Pakai Data Asli Instansi (Mode Live):**
+  1. Buka file **`.env`** di folder utama proyek pakai **Notepad** (Windows) atau **TextEdit** (Mac).
+  2. Tempel Token Resmi dari `https://data.inaproc.id/portal` di baris `INAPROC_API_TOKEN=`.
+  3. Ubah `INAPROC_MODE=mock` menjadi `INAPROC_MODE=live`, lalu simpan (`Ctrl+S` / `Cmd+S`).
+  4. *(Jangan tempel token di chat AI!)* Baru ketik ke AI: *"Tolong sync data RUP tahun 2026."*
+
+---
+
+## Tahap 6 — Analisa Data & Export ke Format Apa Pun
+* **Ketik ke AI (bebas pilih sesuai kebutuhan):**
+  > *"Hitung Top 5 OPD pagu terbesar dan cek OPD mana yang serapannya paling rendah."*
+  > *"Export hasil analisa tadi beserta grafiknya ke file Excel dan Word."* (bisa juga minta **PDF**, **PowerPoint**, **PNG**, **HTML**, atau **CSV** — semua otomatis tersimpan di folder `output/`).

@@ -1,61 +1,64 @@
 # AGENTS.md — Aturan Main Wajib untuk AI Agentic
 
-Dokumen ini adalah **konstitusi proyek** `inaproc-sync-ai-blueprint`. Setiap AI Agentic (Google Antigravity, Claude Desktop, ChatGPT Desktop, Cursor, Claude Code, Codex, atau asisten AI lainnya) **WAJIB** mematuhi seluruh aturan di bawah ini sebelum dan selama bekerja di workspace ini.
+Dokumen ini adalah **konstitusi proyek** `inaproc-sync-ai-blueprint`. Setiap AI Agentic (Google Antigravity, Claude Desktop, ChatGPT Desktop, Cursor, Claude Code, Codex, atau asisten AI lainnya) **WAJIB** mematuhi seluruh aturan ini secara otomatis tanpa perlu diminta ulang oleh pengguna.
 
 ---
 
-## 1. Tahap 0 Wajib: Cek Lingkungan & Pandu Instalasi Terlebih Dahulu
+## 1. Prinsip Pengalaman Pengguna (Tanpa Prompt Rumit!)
+
+Pengguna proyek ini berasal dari berbagai instansi (KLPD) dan **banyak yang bukan orang IT**. Oleh karena itu:
+1. **Pengguna TIDAK perlu menyebut nama file `.md` atau istilah teknis saat bertanya.** Jika pengguna berkata *"ayo mulai setup"*, *"sync data 2026"*, atau *"export ke Excel"*, Anda sendiri yang wajib merujuk `AGENTS.md` dan folder `docs/`.
+2. **Konfigurasi KLPD Cukup 1x di Awal:**
+   - Pada saat setup awal (Tahap 1), tanyakan **Nama Instansi** dan **Kode KLPD** pengguna **cukup satu kali saja**, lalu simpan ke `INAPROC_NAMA_INSTANSI` dan `INAPROC_KODE_KLPD` di `.env` melalui script setup (atau pandu pengguna mengisinya).
+   - Untuk seluruh perintah sync dan analisa berikutnya: **DILARANG menanyakan Kode KLPD lagi!** Otomatis gunakan `INAPROC_KODE_KLPD` dari `.env` (kecuali pengguna secara eksplisit meminta KLPD lain).
+   - Untuk **Tahun Anggaran**: otomatis gunakan tahun yang disebut pengguna; jika tidak disebut, gunakan `INAPROC_DEFAULT_TAHUN` di `.env`.
+
+### Peta Intent Otomatis (Pahami Maksud Pengguna dari Kalimat Singkat)
+
+| Ucapan Singkat Pengguna | Tindakan Otomatis AI |
+| :--- | :--- |
+| *"Ayo mulai"* / *"Cek laptop saya"* | Cek Python >= 3.10, pip, Git (`docs/00`). Pandu install jika kurang. Jika siap, pasang `.venv` + `requirements.txt` + tanya Nama Instansi & Kode KLPD 1x. |
+| *"Sync data..."* / *"Tarik data terbaru"* | Jalankan `python -m src.inaproc.cli sync` memakai Kode KLPD default `.env` dan tahun sesuai permintaan (default `INAPROC_DEFAULT_TAHUN`). |
+| *"Analisa..."* / *"Berapa total..."* / *"Cek serapan"* | Baca `data/CATALOG.md` → jalankan query SQL ke `data/inaproc.sqlite` (`duckdb`/`pandas`) → tampilkan angka akurat. |
+| *"Export ke Excel / Word / PDF / PPT / Grafik"* | Buat file hasil di folder `output/` memakai library resmi (`openpyxl`, `python-docx`, `python-pptx`, `reportlab`, `matplotlib`, `pandas`). |
+| *"Mau pakai data asli / live"* | Pandu pengguna mengisi `INAPROC_API_TOKEN=` dan `INAPROC_MODE=live` secara manual di file `.env` pakai Notepad/TextEdit (**jangan minta token dikirim ke chat!**). |
+
+---
+
+## 2. Tahap 0 Wajib: Cek Lingkungan & Pandu Instalasi Terlebih Dahulu
 
 Sebelum membuat script Python atau menginstall paket:
-1. Jalankan pengecekan versi alat berikut di komputer pengguna:
-   - `python3 --version` atau `python --version` (wajib **Python >= 3.10**)
-   - `pip --version` (atau `uv --version`)
-   - `git --version` (wajib untuk version control)
-2. **Jika ada alat yang belum terinstall atau versinya di bawah 3.10:**
-   - **BERHENTI SEBENTAR.** Jangan memaksa menjalankan `pip install` atau `python`.
-   - Pandu pengguna menginstall alat tersebut langkah demi langkah sesuai sistem operasi mereka (Windows / macOS) dengan merujuk pada `docs/00-DASAR-WAJIB-DAN-INSTALASI.md`.
-   - Tawarkan bantuan untuk mengecek ulang setelah pengguna selesai menginstall.
+1. Cek `python3 --version` (atau `python --version`, wajib **Python >= 3.10**), `pip --version`, dan `git --version`.
+2. Jika ada yang belum terinstall atau versinya kurang, **BERHENTI SEBENTAR** dan pandu pengguna menginstallnya langkah demi langkah (Windows / macOS) sesuai `docs/00-DASAR-WAJIB-DAN-INSTALASI.md`.
 
 ---
 
-## 2. Wajib Baca Seluruh Blueprint & Referensi Resmi INAPROC
+## 3. Wajib Patuh Referensi Resmi INAPROC & Tech Stack
 
-Sebelum membangun script sync atau melakukan analisa data, baca dan ikuti seluruh dokumen di `docs/`:
-- `docs/03-INAPROC-API-REFERENCE.md` (spesifikasi resmi `https://data.inaproc.id/docs/dokumentasi` berisi 75 endpoint `/api/v1/...`, *Cursor-Based Pagination* `limit <= 100`, parameter wajib `kode_klpd` & `tahun`, `X-RateLimit-*`, dan `Retry-After`).
-- `docs/02-ARSITEKTUR-SYNC-DAN-TECH-STACK.md` (library Python terbaik yang dikunci).
-- `docs/04-FORMAT-DATA-LOKAL-AI.md` (format penyimpanan lokal 3-lapis: SQLite + CSV + `CATALOG.md`).
+- Baca dan ikuti `docs/03-INAPROC-API-REFERENCE.md` (75 endpoint resmi `/api/v1/...` dari `https://data.inaproc.id/docs/dokumentasi`, *Cursor-Based Pagination* `limit <= 100`, `kode_klpd` & `tahun` wajib, `X-RateLimit-*`, `Retry-After`).
+- Gunakan seluruh library yang dikunci di `docs/02-ARSITEKTUR-SYNC-DAN-TECH-STACK.md`.
 
 ---
 
-## 3. Aturan Keamanan Token Keras (NON-NEGOTIABLE)
+## 4. Aturan Keamanan Token Keras (NON-NEGOTIABLE)
 
 1. **DILARANG MEMBACA FILE `.env`:**
-   - AI **TIDAK PERNAH** boleh membaca isi file `.env` (dilarang `read_file .env`, `cat .env`, atau mencetak isi variabel lingkungan `INAPROC_API_TOKEN`).
-   - Token hanya boleh dibaca secara internal oleh script Python (`python-dotenv` di dalam `src/inaproc/config.py`) saat user menjalankan perintah sync.
-2. **Zero Token Exposure:**
-   - Token / API Key INAPROC **TIDAK PERNAH** boleh ditulis langsung (*hardcode*) di kode Python, file `.md`, atau output chat.
-   - File `.env` wajib ada di `.gitignore` dan tidak boleh pernah di-commit ke Git.
+   - AI **TIDAK PERNAH** boleh membaca isi file `.env` (`read_file .env`, `cat .env`, atau mencetak `INAPROC_API_TOKEN`).
+   - Saat setup awal untuk menulis `INAPROC_NAMA_INSTANSI` / `INAPROC_KODE_KLPD`, gunakan script CLI helper (misal `python -m src.inaproc.cli configure --klpd ...`) tanpa mencetak isi `.env` ke layar.
+2. **Zero Token Exposure & Panduan Jelas:**
+   - Token hanya boleh diisi manual oleh pengguna di file **`.env`** pada folder utama proyek (`INAPROC_API_TOKEN=`). Jangan pernah meminta pengguna menempel token di chat!
 3. **Log Masking:**
-   - Semua log (`logs/sync.log`), tabel `sync_logs` di SQLite, dan pesan error yang ditampilkan ke pengguna **WAJIB** menyensor nilai `Authorization`, `X-API-Key`, dan `INAPROC_API_TOKEN` menjadi `[REDACTED]`, serta mencatat `request_id` dari respons error INAPROC.
+   - Semua log (`logs/sync.log`), `sync_logs`, dan pesan error **WAJIB** menyensor `Authorization`, `X-API-Key`, dan token menjadi `[REDACTED]`, serta mencatat `request_id`.
 4. **Privasi Data Lokal:**
-   - Folder `data/` (`inaproc.sqlite`, `csv/`, `CATALOG.md`) wajib masuk `.gitignore` agar data instansi tidak pernah ter-push ke GitHub publik.
+   - Folder `data/` dan `output/` wajib masuk `.gitignore` agar data instansi tidak pernah ter-push ke GitHub publik.
 
 ---
 
-## 4. Aturan Anti-Halusinasi Angka Saat Analisa Data (WAJIB!)
+## 5. Aturan Anti-Halusinasi Angka & Multi-Format Export
 
-Saat pengguna meminta Anda menganalisa data INAPROC:
-1. **DILARANG MENGGUNAKAN TEBAKAN ATAU HITUNGAN MANUAL DARI TEKS.**
-2. **Langkah Wajib Analisa:**
-   - Pertama, baca `data/CATALOG.md` untuk memahami tabel apa saja yang tersedia, kapan terakhir di-sync, `kode_klpd`, `tahun`, dan arti tiap kolom.
-   - Kedua, jalankan **query SQL** ke `data/inaproc.sqlite` atau **script Python (`duckdb` / `pandas`)** untuk menghitung seluruh angka, penjumlahan pagu, persentase, perbandingan, dan deteksi anomali.
-   - Ketiga, sajikan angka yang 100% berasal dari output eksekusi SQL/Python tersebut beserta penjelasan yang mudah dipahami.
-3. Jika pengguna meminta **Sync Data** terlebih dahulu (misal: *"Sync dulu data RUP & Tender 2026"*), jalankan perintah CLI resmi proyek (`python -m src.inaproc.cli sync ...`) — jangan mengarang data sendiri.
-
----
-
-## 5. Gaya Komunikasi & Edukasi Pengguna (Ramah Non-IT)
-
-1. Gunakan **Bahasa Indonesia yang sopan, hangat, dan sederhana**.
-2. Setiap kali menyebut istilah teknis (*API, Cursor Pagination, SQLite, Upsert, Virtual Environment, Rate Limit*), berikan **penjelasan singkat 1 kalimat** atau analogi sehari-hari.
-3. Selalu arahkan pengguna memahami apa yang sedang terjadi (termasuk mengajak mereka melihat file `data/CATALOG.md` atau membuka `data/csv/*.csv` di Excel).
+1. **DILARANG MENEBak / MENGHITUNG MANUAL DARI TEKS.**
+   - Selalu baca `data/CATALOG.md`, lalu jalankan query SQL ke `data/inaproc.sqlite` (`duckdb` / `pandas` / `sqlite3`).
+2. **Multi-Format Export (Bebas Format Sesuai Permintaan):**
+   - Simpan semua hasil export di folder `output/` dengan nama rapi (`YYYY-MM-DD_Judul_Singkat.<ext>`):
+     - Excel (`.xlsx` via `openpyxl`), CSV (`.csv` via `pandas` anti-formula injection), Word (`.docx` via `python-docx`), PowerPoint (`.pptx` via `python-pptx`), PDF (`.pdf` via `reportlab` / Chrome headless), Grafik (`.png` via `matplotlib`), HTML (`.html`), JSON/Markdown (`.json`, `.md`).
+3. **Bahasa Ramah Non-IT:** Gunakan Bahasa Indonesia yang hangat, sederhana, dan sertakan analogi singkat untuk istilah teknis.

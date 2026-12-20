@@ -1,25 +1,23 @@
-# 02 — Arsitektur Sync & Tech Stack Python
+# 02 — Arsitektur Sync, Tech Stack & Multi-Format Export
 
-> **Catatan Pemula:** Di dokumen ini kita menetapkan alur kerja (*arsitektur*) dan **library Python terbaik** yang dikunci agar AI tidak membuat script asal-asalan (*AI Slop*).
+> **Catatan Pemula:** Di dokumen ini kita mengunci alur kerja (*arsitektur*) dan **library Python terbaik** agar AI dapat melakukan sync, analisa akurat, dan export ke berbagai format dokumen (Excel, Word, PowerPoint, PDF, Grafik) tanpa mengarang cara sendiri.
 
 ---
 
-## 1. Diagram Arsitektur Alur Sync & Analisa
+## 1. Diagram Arsitektur Alur Sync, Analisa & Export
 
 ```mermaid
 flowchart LR
-    U["Pengguna (Chat ke AI)"] -->|"1. Perintah Sync Data"| AI["AI Agentic (Aplikasi AI Desktop)"]
-    AI -->|"Jalankan CLI (Tanpa Baca .env)"| CLI["sync_inaproc.py (CLI)"]
-    CLI -->|"Baca Token Aman"| ENV[".env (Brankas Lokal)"]
-    CLI -->|"Cek Path dari Registry"| REG["75 Endpoint Resmi /api/v1/..."]
+    U["Pengguna (Kalimat Singkat)"] -->|"1. Perintah Sync"| AI["AI Agentic (Antigravity / Claude / ChatGPT / Cursor)"]
+    AI -->|"Jalankan CLI (Pakai KLPD di .env)"| CLI["sync_inaproc.py (CLI)"]
+    CLI -->|"Baca Token & KLPD"| ENV[".env (Brankas Lokal)"]
     CLI -->|"Cursor Pagination + Retry + Masking"| API["API INAPROC (Mode Mock / Live)"]
     CLI -->|"Idempotent Upsert"| DB[("data/inaproc.sqlite")]
-    CLI -->|"Export Aman"| CSV["data/csv/*.csv (Excel)"]
+    CLI -->|"Export CSV"| CSV["data/csv/*.csv (Excel)"]
     CLI -->|"Update Peta Data"| CAT["data/CATALOG.md"]
-    U -->|"2. Tanya Analisa & Grafik"| AI
-    AI -->|"Baca Peta"| CAT
-    AI -->|"Query SQL / DuckDB / Pandas"| DB
-    AI -->|"Output Akurat + Grafik"| OUT["Insight / Tabel / output/*.png"]
+    U -->|"2. Tanya Analisa & Minta Export"| AI
+    AI -->|"Baca Peta & Query SQL"| DB
+    AI -->|"Export Sesuai Permintaan"| OUT["output/ (.xlsx, .docx, .pptx, .pdf, .png, .html)"]
 ```
 
 ---
@@ -28,16 +26,19 @@ flowchart LR
 
 | Library | Fungsi & Kenapa Dipilih (Bahasa Sederhana) |
 | :--- | :--- |
-| **`httpx`** | HTTP client modern untuk memanggil API INAPROC dengan dukungan timeout & header yang rapi. |
-| **`pydantic` (>=2)** | Penjaga kualitas data: memastikan struktur JSON respons API (termasuk `meta.cursor`, `meta.has_more`, dan `error.request_id`) valid sebelum masuk database. |
-| **`python-dotenv`** | Membaca file `.env` secara aman di dalam script Python. |
-| **`tenacity`** | Library *retry* standar industri: menangani percobaan ulang otomatis dengan *exponential backoff + jitter* saat kena `429` atau `5xx`. |
-| **`rich`** | Membuat tampilan progress bar, tabel status, dan pesan di terminal jadi rapi dan mudah dibaca pemula. |
-| **`duckdb`** | Mesin analitik super cepat yang bisa menjalankan query SQL kompleks langsung ke `inaproc.sqlite` maupun file CSV. |
-| **`pandas`** | Library standar dunia untuk olah data tabel, pivot, perbandingan RUP vs Realisasi, dan sanitasi export CSV. |
-| **`matplotlib`** | Membuat grafik batang/donat/tren pengadaan dan menyimpannya ke `output/*.png` untuk bahan paparan. |
-| **`pytest` + `respx`** | Framework testing otomatis + mock HTTP khusus `httpx` untuk menguji cursor pagination, `401`, dan `429`. |
-| **`ruff`** | Linter & formatter Python super cepat agar kode tetap bersih. |
+| **`httpx`** | HTTP client modern untuk memanggil API INAPROC dengan timeout & header rapi. |
+| **`pydantic` (>=2)** | Penjaga kualitas data: memastikan struktur JSON respons API valid sebelum masuk database. |
+| **`python-dotenv`** | Membaca file `.env` (token, kode KLPD, tahun default) secara aman di dalam script Python. |
+| **`tenacity`** | Library *retry* standar industri untuk percobaan ulang otomatis saat `429` atau `5xx`. |
+| **`rich`** | Membuat tampilan progress bar, tabel status, dan pesan di terminal jadi rapi. |
+| **`duckdb`** | Mesin analitik super cepat untuk menjalankan query SQL ke `inaproc.sqlite` & CSV. |
+| **`pandas`** | Olah data tabel, pivot, perbandingan RUP vs Realisasi, dan sanitasi export CSV. |
+| **`openpyxl`** | Export laporan/tabel rapi langsung ke format **Microsoft Excel (`.xlsx`)**. |
+| **`python-docx`** | Export laporan eksekutif otomatis ke format **Microsoft Word (`.docx`)**. |
+| **`python-pptx`** | Export ringkasan paparan otomatis ke format **PowerPoint (`.pptx`)**. |
+| **`reportlab`** | Export laporan bersih langsung ke format **PDF (`.pdf`)** tanpa butuh install aplikasi berat. |
+| **`matplotlib`** | Membuat grafik batang/donat/tren dan menyimpannya ke **`output/*.png`**. |
+| **`pytest` + `respx` + `ruff`** | Testing otomatis + mock HTTP + perapi kode Python. |
 
 ### Isi File `requirements.txt` (Dibuat AI di Tahap 1)
 ```text
@@ -48,6 +49,10 @@ tenacity>=8.3.0
 rich>=13.7.0
 duckdb>=1.0.0
 pandas>=2.2.0
+openpyxl>=3.1.2
+python-docx>=1.1.0
+python-pptx>=1.0.0
+reportlab>=4.2.0
 matplotlib>=3.9.0
 pytest>=8.2.0
 respx>=0.21.1
@@ -60,33 +65,23 @@ ruff>=0.5.0
 
 ```text
 inaproc-sync-ai-blueprint/
-├── AGENTS.md                         # Aturan main wajib untuk AI (termasuk larangan baca .env)
-├── README.md                         # Panduan utama repository
-├── .env                              # Brankas token lokal (TIDAK masuk Git, AI dilarang baca)
+├── AGENTS.md                         # Aturan main wajib untuk semua AI (netral & otomatis)
+├── README.md                         # Panduan cepat untuk semua KLPD
+├── .env                              # Brankas token & Kode KLPD (TIDAK masuk Git, AI dilarang baca)
 ├── .env.example                      # Contoh konfigurasi aman (masuk Git)
-├── .gitignore                        # Melindungi .env, data/, logs/, output/
-├── requirements.txt                  # Daftar library Python resmi
+├── .gitignore                        # Melindungi .env, data/, output/, logs/
+├── requirements.txt                  # Daftar library Python resmi (termasuk multi-export)
 ├── docs/                             # Paket blueprint .md (00 s.d. 08)
 ├── fixtures/                         # Data simulasi format resmi INAPROC (Mode Mock)
-│   ├── rup_paket_penyedia_p1.json
-│   ├── rup_paket_penyedia_p2.json
-│   ├── tender_pengumuman_p1.json
-│   └── ekatalog_paket_p1.json
 ├── src/inaproc/
 │   ├── __init__.py
-│   ├── config.py                     # Loader .env + fungsi log masking token
+│   ├── config.py                     # Loader .env + fungsi masking token + helper set KLPD
 │   ├── endpoints.py                  # Registry 75 endpoint resmi /api/v1/...
 │   ├── client.py                     # InaprocApiClient (Bearer/API Key, Cursor Loop, Rate Limit)
 │   ├── storage.py                    # SQLite Upsert + Export CSV aman + Generator CATALOG.md
-│   └── cli.py                        # Perintah: sync, status, endpoints, analyze-check
+│   └── cli.py                        # Perintah: configure, sync, status, endpoints
 ├── data/                             # Hasil sync lokal (di-.gitignore)
-│   ├── inaproc.sqlite
-│   ├── csv/
-│   └── CATALOG.md
-├── output/                           # Hasil grafik (.png) & laporan (.md/.html)
+├── output/                           # Hasil export bebas format (.xlsx, .docx, .pptx, .pdf, .png, .html)
 ├── logs/                             # Log aktivitas sync (token tersensor [REDACTED])
-└── tests/
-    ├── test_client_pagination.py
-    ├── test_storage_upsert.py
-    └── test_security_masking.py
+└── tests/                            # Pengujian otomatis pytest + respx
 ```

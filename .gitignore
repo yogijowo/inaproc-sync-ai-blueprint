@@ -20,9 +20,17 @@ data/inaproc.sqlite
 data/inaproc.sqlite-*
 data/csv/*.csv
 data/CATALOG.md
+
+# Hasil export laporan & grafik (berisi data instansi — jangan ter-push ke GitHub!)
 output/*.png
 output/*.html
 output/*.pdf
+output/*.xlsx
+output/*.docx
+output/*.pptx
+output/*.csv
+output/*.md
+output/*.json
 
 # File log
 logs/*.log
